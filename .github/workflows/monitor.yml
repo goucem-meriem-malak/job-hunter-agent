@@ -1,0 +1,51 @@
+name: monitor
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to run
+        type: choice
+        default: run
+        options: [run, probe, test-telegram, summary]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monitor-state
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DB_PATH: data/state.db
+      COMMAND: ${{ inputs.command || 'run' }}
+    steps:
+      - name: Refuse to run in a public repository (the state branch must stay private)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = "true"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install OCR tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-fra poppler-utils
+      - run: pip install -q -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: bash scripts/state.sh restore
+      - run: python main.py "$COMMAND"
+      - name: Save state
+        # also after a partial failure, so sent messages are not repeated
+        if: ${{ !cancelled() && (success() || failure()) && (env.COMMAND == 'run' || env.COMMAND == 'summary') }}
+        run: bash scripts/state.sh save

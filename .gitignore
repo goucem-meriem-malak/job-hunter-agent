@@ -1,0 +1,50 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+token.json
+
+# Private setup documentation
+SETUP.md
+SETUP_PRIVATE.md
+setup.local.md
+
+# Local databases and state (anchored so source packages such as storage/ stay tracked)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+/data/
+/database/
+/storage/local/
+/.state/
+
+# Logs
+*.log
+/logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE, OS, temporary, archives
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/tmp/
+/temp/
+.cache/
+*.zip
