@@ -13,7 +13,6 @@ in the Wilaya of Tébessa, Algeria, checks the diploma conditions, and sends Ara
 - Run at no cost, without a personal computer switched on.
 
 
-
 ## Features
 - Arabic and French normalisation, title variants, typo tolerance
 - HTML, RSS/Atom and PDF reading, with Tesseract OCR for scans
